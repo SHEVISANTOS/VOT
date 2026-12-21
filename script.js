@@ -1685,3 +1685,85 @@ function initApplyModal() {
 
 document.addEventListener("DOMContentLoaded", initApplyModal);
 
+
+/* ── Holiday greeting: balloons + "Merry Christmas & Happy New Year" pop-up ──
+   Shows from 1 December to 10 January, once per browser session.
+   Add ?holiday=1 to any URL to preview it outside those dates. */
+(function initHolidayGreeting() {
+  const now = new Date();
+  const month = now.getMonth(); // 0 = Jan, 11 = Dec
+  const day = now.getDate();
+  const forced = /[?&]holiday=1\b/.test(location.search);
+  const inSeason = month === 11 || (month === 0 && day <= 10);
+  if (!inSeason && !forced) return;
+
+  const KEY = 'vot-holiday-greeting-shown';
+  try {
+    if (!forced && sessionStorage.getItem(KEY)) return;
+    sessionStorage.setItem(KEY, '1');
+  } catch (e) { /* storage blocked: still show once on this page */ }
+
+  const newYear = month === 0 ? now.getFullYear() : now.getFullYear() + 1;
+  const reduceMotion = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const start = () => {
+    if (!reduceMotion) releaseBalloons();
+    setTimeout(showCard, reduceMotion ? 600 : 1400);
+  };
+
+  function releaseBalloons() {
+    const colours = ['#C62828', '#2E7D32', '#E0942C', '#17545F', '#C62828', '#F2C14E', '#2E7D32'];
+    const layer = document.createElement('div');
+    layer.className = 'holiday-balloons';
+    layer.setAttribute('aria-hidden', 'true');
+    const count = window.innerWidth < 600 ? 10 : 16;
+    let longest = 0;
+    for (let i = 0; i < count; i++) {
+      const b = document.createElement('span');
+      b.className = 'holiday-balloon';
+      const size = 38 + Math.random() * 30;
+      const duration = 6 + Math.random() * 4;
+      const delay = Math.random() * 2.5;
+      longest = Math.max(longest, duration + delay);
+      b.style.left = (Math.random() * 94) + '%';
+      b.style.width = size + 'px';
+      b.style.height = (size * 1.22) + 'px';
+      b.style.setProperty('--balloon', colours[i % colours.length]);
+      b.style.setProperty('--sway', (Math.random() * 60 - 30) + 'px');
+      b.style.animationDuration = duration + 's';
+      b.style.animationDelay = delay + 's';
+      layer.appendChild(b);
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), (longest + 0.5) * 1000);
+  }
+
+  function showCard() {
+    const card = document.createElement('div');
+    card.className = 'holiday-card';
+    card.setAttribute('role', 'status');
+    card.innerHTML =
+      '<button type="button" class="holiday-card__close" aria-label="Close greeting">&times;</button>' +
+      '<p class="holiday-card__icons" aria-hidden="true">🎄 🎈 🎉</p>' +
+      '<p class="holiday-card__title">Merry Christmas<br>&amp; Happy New Year ' + newYear + '!</p>' +
+      '<p class="holiday-card__text">Warm wishes from all of us at Volunteers of Tanzania. ' +
+      'Thank you to every volunteer and partner who made this year special.</p>' +
+      '<p class="holiday-card__sign">Karibu Tanzania!</p>';
+    document.body.appendChild(card);
+    requestAnimationFrame(() => card.classList.add('is-open'));
+
+    const close = () => {
+      card.classList.remove('is-open');
+      setTimeout(() => card.remove(), 400);
+      document.removeEventListener('keydown', onKey);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    card.querySelector('.holiday-card__close').addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
+    setTimeout(close, 12000);
+  }
+
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start, { once: true });
+})();
