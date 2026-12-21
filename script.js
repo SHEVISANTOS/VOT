@@ -1801,7 +1801,7 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
     bar.className = 'holiday-banner';
     bar.innerHTML =
       '<p class="holiday-banner__text"><span aria-hidden="true">🎄</span> ' +
-      (isJanuary ? 'Happy New Year ' + newYear + '!' : 'Season\u2019s greetings from VolunteersOfTanzania!') +
+      (isJanuary ? 'Happy New Year ' + newYear + '!' : 'Season\u2019s greetings from Volunteers Of Tanzania!') +
       ' Planning to volunteer in ' + newYear + '? ' +
       '<a href="' + contactHref + '">Apply now&nbsp;&rarr;</a></p>' +
       '<button type="button" class="holiday-banner__close" aria-label="Close banner">&times;</button>';
