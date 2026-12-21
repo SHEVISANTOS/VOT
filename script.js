@@ -1767,3 +1767,194 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
   if (document.readyState === 'complete') start();
   else window.addEventListener('load', start, { once: true });
 })();
+
+/* ── Holiday season extras (1 Dec – 10 Jan): top banner, New Year countdown,
+   thank-you section, snow in the home hero, Santa hat on the logo.
+   Preview: ?holiday=1 (December view) or ?holiday=newyear (January view). ── */
+(function initHolidayExtras() {
+  const params = location.search;
+  const forceNY = /[?&]holiday=newyear\b/.test(params);
+  const forced = forceNY || /[?&]holiday=1\b/.test(params);
+  const real = new Date();
+  const inSeason = real.getMonth() === 11 || (real.getMonth() === 0 && real.getDate() <= 10);
+  if (!inSeason && !forced) return;
+
+  const now = forceNY ? new Date(real.getFullYear() + 1, 0, 1, 10) : real;
+  const isJanuary = now.getMonth() === 0;
+  const newYear = isJanuary ? now.getFullYear() : now.getFullYear() + 1;
+  const reduceMotion = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isHome = !!document.querySelector('.hero#home');
+  const contactHref = document.getElementById('contact') ? '#contact' : '/#contact';
+
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  document.documentElement.classList.add('is-holiday');
+
+  /* 1. Banner above the header */
+  const bannerKey = 'vot-holiday-banner-closed-' + newYear;
+  if (store.get(bannerKey) !== '1' && document.querySelector('.site-header')) {
+    const bar = document.createElement('div');
+    bar.className = 'holiday-banner';
+    bar.innerHTML =
+      '<p class="holiday-banner__text"><span aria-hidden="true">🎄</span> ' +
+      (isJanuary ? 'Happy New Year ' + newYear + '!' : 'Season\u2019s greetings from Mwanza!') +
+      ' Planning to volunteer in ' + newYear + '? ' +
+      '<a href="' + contactHref + '">Apply now&nbsp;&rarr;</a></p>' +
+      '<button type="button" class="holiday-banner__close" aria-label="Close banner">&times;</button>';
+    const header = document.querySelector('.site-header');
+    header.parentNode.insertBefore(bar, header);
+    bar.querySelector('.holiday-banner__close').addEventListener('click', () => {
+      bar.remove();
+      store.set(bannerKey, '1');
+    });
+  }
+
+  if (!isHome) return;
+
+  /* 2. New Year countdown in the hero */
+  const heroContent = document.querySelector('.hero#home .hero__content');
+  if (heroContent) {
+    const pill = document.createElement('p');
+    pill.className = 'holiday-countdown';
+    pill.setAttribute('aria-live', 'off');
+    const badges = heroContent.querySelector('.hero-badges');
+    if (badges) badges.after(pill); else heroContent.prepend(pill);
+
+    const target = new Date(newYear, 0, 1, 0, 0, 0);
+    const pad = (n) => String(n).padStart(2, '0');
+    let timer = null;
+    const celebrate = () => {
+      pill.innerHTML = '<span aria-hidden="true">🎉</span> Happy New Year ' + newYear + '! Heri ya Mwaka Mpya!';
+      pill.classList.add('is-new-year');
+      const ck = 'vot-ny-confetti-' + newYear;
+      let shown = false;
+      try { shown = sessionStorage.getItem(ck) === '1'; sessionStorage.setItem(ck, '1'); } catch (e) {}
+      if ((!shown || forceNY) && !reduceMotion) confetti();
+    };
+    const tick = () => {
+      const diff = target - (forceNY ? now : new Date());
+      if (diff <= 0) { if (timer) clearInterval(timer); celebrate(); return; }
+      const s = Math.floor(diff / 1000);
+      const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600),
+            m = Math.floor(s % 3600 / 60), sec = s % 60;
+      pill.innerHTML = '<span aria-hidden="true">🎆</span> New Year ' + newYear + ' in ' +
+        '<strong>' + d + 'd ' + pad(h) + 'h ' + pad(m) + 'm ' + pad(sec) + 's</strong>';
+    };
+    tick();
+    if (!isJanuary) timer = setInterval(tick, 1000);
+  }
+
+  /* 3. Thank-you section after the statistics band */
+  const stats = document.querySelector('section[aria-label="VOT statistics"]');
+  if (stats) {
+    const thanksYear = isJanuary ? newYear - 1 : now.getFullYear();
+    const sec = document.createElement('section');
+    sec.className = 'section holiday-thanks';
+    sec.setAttribute('aria-labelledby', 'holiday-thanks-heading');
+    sec.innerHTML =
+      '<div class="wrap holiday-thanks__inner">' +
+        '<div class="holiday-thanks__photo">' +
+          '<img src="images/impact/10.jpeg" alt="Pupils in Mwanza working on a Swahili animal-words project with a volunteer" width="750" height="1000" loading="lazy">' +
+        '</div>' +
+        '<div class="holiday-thanks__text">' +
+          '<p class="eyebrow">Season\u2019s Greetings</p>' +
+          '<h2 id="holiday-thanks-heading">Asante sana for ' + thanksYear + '!</h2>' +
+          '<p>As the year comes to an end, the whole VOT family in Mwanza wants to thank every volunteer, ' +
+          'intern, partner and host community who worked with us this year. Since 2018, more than 75 volunteers ' +
+          'and interns have joined our projects in schools, clinics, daycares and communities around Mwanza, ' +
+          'and we can\u2019t wait to welcome the next ones in ' + newYear + '.</p>' +
+          '<p class="holiday-thanks__swahili">Krismasi Njema na Heri ya Mwaka Mpya! <span aria-hidden="true">🎄✨</span></p>' +
+          '<div class="holiday-thanks__cta">' +
+            '<a class="btn btn--primary" href="#contact">Apply for ' + newYear + '</a>' +
+            '<a class="btn btn--ghost" href="/christmas-in-tanzania.html">Christmas in Tanzania</a>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    stats.after(sec);
+  }
+
+  /* 4. Gentle snow over the home hero photo */
+  const hero = document.querySelector('.hero#home');
+  if (hero && !reduceMotion) {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'holiday-snow';
+    canvas.setAttribute('aria-hidden', 'true');
+    hero.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0, flakes = [], running = true, visible = true;
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = hero.clientWidth; h = hero.clientHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = w < 600 ? 28 : 55;
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        r: 1 + Math.random() * 2.6, vy: 0.3 + Math.random() * 0.8,
+        vx: Math.random() * 0.4 - 0.2, a: 0.35 + Math.random() * 0.5, p: Math.random() * 6.28
+      }));
+    };
+    const draw = () => {
+      if (!running) return;
+      ctx.clearRect(0, 0, w, h);
+      for (const f of flakes) {
+        f.p += 0.01; f.y += f.vy; f.x += f.vx + Math.sin(f.p) * 0.3;
+        if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+        if (f.x > w + 5) f.x = -5; else if (f.x < -5) f.x = w + 5;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, 6.283);
+        ctx.fillStyle = 'rgba(255,255,255,' + f.a + ')';
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+    // Only animate while the hero is on screen and the tab is visible
+    const setRunning = () => {
+      const should = visible && !document.hidden;
+      if (should && !running) { running = true; requestAnimationFrame(draw); }
+      else if (!should) running = false;
+    };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((es) => { visible = es[0].isIntersecting; setRunning(); }).observe(hero);
+    }
+    document.addEventListener('visibilitychange', setRunning);
+    requestAnimationFrame(draw);
+  }
+
+  /* New Year confetti burst */
+  function confetti() {
+    const c = document.createElement('canvas');
+    c.className = 'holiday-confetti';
+    c.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(c);
+    const ctx = c.getContext('2d');
+    const W = c.width = window.innerWidth, H = c.height = window.innerHeight;
+    const colours = ['#E0942C', '#F2C14E', '#C62828', '#2E7D32', '#17545F', '#FFFFFF'];
+    const bits = Array.from({ length: W < 600 ? 90 : 160 }, () => ({
+      x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.35,
+      vx: (Math.random() - 0.5) * 14, vy: -6 - Math.random() * 10,
+      s: 5 + Math.random() * 6, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3,
+      c: colours[Math.floor(Math.random() * colours.length)]
+    }));
+    const startT = performance.now();
+    const frame = (t) => {
+      const el = t - startT;
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalAlpha = el > 3500 ? Math.max(0, 1 - (el - 3500) / 1000) : 1;
+      for (const b of bits) {
+        b.vy += 0.25; b.vx *= 0.99; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r);
+        ctx.fillStyle = b.c; ctx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2);
+        ctx.restore();
+      }
+      if (el < 4500) requestAnimationFrame(frame); else c.remove();
+    };
+    requestAnimationFrame(frame);
+  }
+})();
