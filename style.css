@@ -8114,3 +8114,202 @@ body.photo-viewer-open {
   .holiday-thanks__photo img { aspect-ratio: 4 / 3; }
   .holiday-banner { font-size: 0.85rem; padding-left: 0.75rem; }
 }
+
+/* ── New Year extras ── */
+.ny-fireworks {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2103;
+}
+
+/* Greeting card: English / Swahili title swap */
+.holiday-card__title { transition: opacity 0.25s ease; }
+.holiday-card__title.is-swapping { opacity: 0; }
+
+/* "Now accepting 2027 applications" hero badge */
+.hero-badge.hero-badge--intake {
+  background: rgba(247,212,138,0.18);
+  border-color: rgba(247,212,138,0.6);
+  color: #F7D48A;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.hero-badge.hero-badge--intake:hover {
+  background: rgba(247,212,138,0.3);
+  transform: translateY(-2px);
+}
+
+/* "Your 2027 starts here" steps */
+.ny-steps {
+  background: linear-gradient(90deg, var(--primary-dark), var(--lake-deep) 50%, var(--primary-dark));
+  border-top: 2px solid var(--sun-ochre);
+  color: var(--white);
+  padding: clamp(1.5rem, 3vw, 2.25rem) 0;
+}
+.ny-steps__title {
+  margin: 0 0 1.1rem;
+  text-align: center;
+  font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+  color: #F7D48A;
+}
+.ny-steps__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  counter-reset: none;
+}
+.ny-steps__list a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 0.85rem;
+  align-items: center;
+  height: 100%;
+  padding: 1rem 1.15rem;
+  border: 1px solid rgba(247,212,138,0.3);
+  border-radius: 14px;
+  background: rgba(255,255,255,0.05);
+  color: var(--white);
+  text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.ny-steps__list a:hover,
+.ny-steps__list a:focus-visible {
+  background: rgba(255,255,255,0.1);
+  border-color: var(--sun-ochre);
+  transform: translateY(-2px);
+}
+.ny-steps__num {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--sun-ochre);
+  color: var(--ink);
+  font-family: var(--font-utility);
+  font-weight: 700;
+}
+.ny-steps__label { font-family: var(--font-utility); font-weight: 600; font-size: 1.05rem; }
+.ny-steps__hint { font-size: 0.88rem; color: rgba(255,255,255,0.75); }
+@media (max-width: 760px) {
+  .ny-steps__list { grid-template-columns: 1fr; gap: 0.65rem; }
+}
+
+/* Wish lanterns */
+.ny-wishes {
+  position: relative;
+  overflow: hidden;
+  min-height: 460px;
+  color: var(--white);
+  text-align: center;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(247,212,138,0.12), transparent 35%),
+    radial-gradient(circle at 80% 30%, rgba(201,160,255,0.10), transparent 35%),
+    linear-gradient(180deg, #06222A 0%, var(--lake-deep) 100%);
+}
+.ny-wishes__sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1px 1px at 12% 20%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(1px 1px at 32% 70%, rgba(255,255,255,0.5), transparent),
+    radial-gradient(1.5px 1.5px at 55% 12%, rgba(255,255,255,0.8), transparent),
+    radial-gradient(1px 1px at 72% 55%, rgba(255,255,255,0.6), transparent),
+    radial-gradient(1.5px 1.5px at 88% 18%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(1px 1px at 45% 40%, rgba(255,255,255,0.5), transparent);
+}
+.ny-wishes__inner { position: relative; z-index: 2; max-width: 640px; }
+.ny-wishes .eyebrow { color: var(--sun-ochre); }
+.ny-wishes h2 { color: var(--white); }
+.ny-wishes__lede { color: rgba(255,255,255,0.82); }
+.ny-wishes__form {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+.ny-wishes__form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid rgba(247,212,138,0.5);
+  border-radius: 999px;
+  background: rgba(255,255,255,0.08);
+  color: var(--white);
+  font: inherit;
+}
+.ny-wishes__form input::placeholder { color: rgba(255,255,255,0.55); }
+.ny-wishes__form input:focus { outline: 2px solid var(--sun-ochre); outline-offset: 2px; }
+.ny-wishes__status { min-height: 1.5em; margin-top: 0.75rem; color: #F7D48A; }
+@media (max-width: 520px) {
+  .ny-wishes__form { flex-direction: column; }
+}
+.ny-lantern {
+  position: absolute;
+  bottom: -90px;
+  z-index: 1;
+  max-width: 150px;
+  padding: 0.7rem 0.8rem 0.9rem;
+  border-radius: 14px 14px 22px 22px;
+  background: radial-gradient(circle at 50% 35%, #FFE3A3, #E0942C 75%);
+  box-shadow: 0 0 22px rgba(247,180,80,0.65), 0 0 60px rgba(247,180,80,0.25);
+  color: #4A2A00;
+  font-family: var(--font-utility);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+  opacity: 0.85;
+  animation: ny-lantern-rise linear forwards;
+}
+.ny-lantern::after { /* small flame base */
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 14px;
+  height: 6px;
+  transform: translateX(-50%);
+  border-radius: 0 0 6px 6px;
+  background: #A15C00;
+}
+.ny-lantern--mine {
+  z-index: 3;
+  max-width: 190px;
+  font-size: 0.9rem;
+  opacity: 1;
+  box-shadow: 0 0 28px rgba(255,200,100,0.9), 0 0 80px rgba(255,200,100,0.35);
+}
+@keyframes ny-lantern-rise {
+  0%   { transform: translate(0, 0) rotate(-2deg); opacity: 0; }
+  10%  { opacity: 0.9; }
+  50%  { transform: translate(var(--drift), -260px) rotate(2deg); }
+  85%  { opacity: 0.8; }
+  100% { transform: translate(0, -560px) rotate(-2deg); opacity: 0; }
+}
+
+/* Shimmer on the Apply buttons */
+.is-new-year-season .nav-link--apply,
+.is-new-year-season #hero-apply-btn,
+.is-new-year-season #sticky-apply-btn,
+.is-new-year-season .ny-steps__list li:last-child .ny-steps__num {
+  background-image: linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.55) 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  animation: ny-shimmer 4.5s ease-in-out infinite;
+}
+@keyframes ny-shimmer {
+  0%, 60% { background-position: 150% 0; }
+  100%    { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-new-year-season .nav-link--apply,
+  .is-new-year-season #hero-apply-btn,
+  .is-new-year-season #sticky-apply-btn { animation: none; background-image: none; }
+  .holiday-card__title { transition: none; }
+}

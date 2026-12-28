@@ -1746,12 +1746,30 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
     card.innerHTML =
       '<button type="button" class="holiday-card__close" aria-label="Close greeting">&times;</button>' +
       '<p class="holiday-card__icons" aria-hidden="true">🎆 🎈 🎉</p>' +
-      '<p class="holiday-card__title">Happy New Year<br>' + newYear + '!</p>' +
+      '<p class="holiday-card__title" lang="en">Happy New Year<br>' + newYear + '!</p>' +
       '<p class="holiday-card__text">Warm wishes from all of us at Volunteers of Tanzania. ' +
       'Thank you to every volunteer and partner who made this year special.</p>' +
       '<p class="holiday-card__sign">Karibu Tanzania!</p>';
     document.body.appendChild(card);
     requestAnimationFrame(() => card.classList.add('is-open'));
+
+    // Switch the title between English and Swahili every few seconds
+    const titleEl = card.querySelector('.holiday-card__title');
+    const titles = [
+      { lang: 'en', html: 'Happy New Year<br>' + newYear + '!' },
+      { lang: 'sw', html: 'Heri ya Mwaka Mpya<br>' + newYear + '!' }
+    ];
+    let titleIdx = 0;
+    const swapTitle = setInterval(() => {
+      if (!card.isConnected) { clearInterval(swapTitle); return; }
+      titleEl.classList.add('is-swapping');
+      setTimeout(() => {
+        titleIdx = (titleIdx + 1) % titles.length;
+        titleEl.innerHTML = titles[titleIdx].html;
+        titleEl.setAttribute('lang', titles[titleIdx].lang);
+        titleEl.classList.remove('is-swapping');
+      }, reduceMotion ? 0 : 250);
+    }, 3000);
 
     const close = () => {
       card.classList.remove('is-open');
@@ -1954,6 +1972,207 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
         ctx.restore();
       }
       if (el < 4500) requestAnimationFrame(frame); else c.remove();
+    };
+    requestAnimationFrame(frame);
+  }
+})();
+
+/* ── New Year extras (1 Dec – 10 Jan): fireworks, 2027 intake badge,
+   "Your year starts here" steps, wish lanterns, shimmering Apply buttons.
+   Preview: ?holiday=1 (December view) or ?holiday=newyear (January view). ── */
+(function initNewYearExtras() {
+  const params = location.search;
+  const forceNY = /[?&]holiday=newyear\b/.test(params);
+  const forced = forceNY || /[?&]holiday=1\b/.test(params);
+  const real = new Date();
+  const inSeason = real.getMonth() === 11 || (real.getMonth() === 0 && real.getDate() <= 10);
+  if (!inSeason && !forced) return;
+
+  const isJanuary = forceNY || real.getMonth() === 0;
+  const newYear = real.getMonth() === 0 ? real.getFullYear() : real.getFullYear() + 1;
+  const reduceMotion = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isHome = !!document.querySelector('.hero#home');
+
+  document.documentElement.classList.add('is-new-year-season');
+
+  /* 1. Fireworks: at midnight on New Year's Eve (if the page is open),
+        and once per visit from 1 to 10 January */
+  if (!reduceMotion) {
+    if (isJanuary) {
+      let seen = false;
+      try { seen = sessionStorage.getItem('vot-ny-fireworks-' + newYear) === '1';
+            sessionStorage.setItem('vot-ny-fireworks-' + newYear, '1'); } catch (e) {}
+      if (!seen || forceNY) setTimeout(() => fireworks(6500), 2200);
+    } else {
+      const msToMidnight = new Date(newYear, 0, 1, 0, 0, 0) - new Date();
+      if (msToMidnight > 0 && msToMidnight < 24 * 3600 * 1000) {
+        setTimeout(() => fireworks(10000), msToMidnight);
+      }
+    }
+  }
+
+  if (!isHome) return;
+
+  /* 2. "Now accepting 2027 applications" badge in the hero */
+  const badges = document.querySelector('.hero#home .hero-badges');
+  if (badges) {
+    const a = document.createElement('a');
+    a.className = 'hero-badge hero-badge--intake';
+    a.href = '#contact';
+    a.innerHTML = '<span aria-hidden="true">✨</span> Now accepting ' + newYear + ' applications <span aria-hidden="true">&rarr;</span>';
+    badges.appendChild(a);
+  }
+
+  /* 4. "Your 2027 starts here" steps, right after the hero */
+  const hero = document.querySelector('.hero#home');
+  if (hero) {
+    const steps = document.createElement('section');
+    steps.className = 'ny-steps';
+    steps.setAttribute('aria-labelledby', 'ny-steps-heading');
+    steps.innerHTML =
+      '<div class="wrap">' +
+        '<h2 id="ny-steps-heading" class="ny-steps__title">Your ' + newYear + ' starts here</h2>' +
+        '<ol class="ny-steps__list">' +
+          '<li><a href="#placements"><span class="ny-steps__num">1</span>' +
+            '<span class="ny-steps__label">Choose a program</span>' +
+            '<span class="ny-steps__hint">Teaching, healthcare, community and more</span></a></li>' +
+          '<li><a href="#prices"><span class="ny-steps__num">2</span>' +
+            '<span class="ny-steps__label">Pick your dates</span>' +
+            '<span class="ny-steps__hint">See weekly prices and what\u2019s included</span></a></li>' +
+          '<li><a href="#contact"><span class="ny-steps__num">3</span>' +
+            '<span class="ny-steps__label">Apply</span>' +
+            '<span class="ny-steps__hint">Free to apply, we reply quickly</span></a></li>' +
+        '</ol>' +
+      '</div>';
+    hero.after(steps);
+  }
+
+  /* 3. Wish lanterns, after the thank-you section (or the stats band) */
+  const anchor = document.querySelector('.holiday-thanks') ||
+                 document.querySelector('section[aria-label="VOT statistics"]');
+  if (anchor) {
+    const wall = document.createElement('section');
+    wall.className = 'section ny-wishes';
+    wall.setAttribute('aria-labelledby', 'ny-wishes-heading');
+    wall.innerHTML =
+      '<div class="ny-wishes__sky" aria-hidden="true"></div>' +
+      '<div class="wrap ny-wishes__inner">' +
+        '<p class="eyebrow">Make a wish</p>' +
+        '<h2 id="ny-wishes-heading">What\u2019s your wish for ' + newYear + '?</h2>' +
+        '<p class="ny-wishes__lede">Write a New Year wish or goal and send it up as a lantern. ' +
+        'It\u2019s just for fun: nothing is saved or shared.</p>' +
+        '<form class="ny-wishes__form">' +
+          '<label class="sr-only" for="ny-wish-input">Your wish for ' + newYear + '</label>' +
+          '<input id="ny-wish-input" type="text" maxlength="60" autocomplete="off" ' +
+            'placeholder="e.g. Learn Swahili, teach in Tanzania\u2026" required>' +
+          '<button type="submit" class="btn btn--primary">Send my lantern <span aria-hidden="true">🏮</span></button>' +
+        '</form>' +
+        '<p class="ny-wishes__status" role="status"></p>' +
+      '</div>';
+    anchor.after(wall);
+
+    const sky = wall.querySelector('.ny-wishes__sky');
+    const launch = (text, mine, headStart) => {
+      const l = document.createElement('div');
+      l.className = 'ny-lantern' + (mine ? ' ny-lantern--mine' : '');
+      l.textContent = text;
+      l.style.left = (8 + Math.random() * 76) + '%';
+      l.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+      l.style.animationDuration = (mine ? 9 : 12 + Math.random() * 6) + 's';
+      if (headStart) l.style.animationDelay = '-' + headStart + 's';
+      sky.appendChild(l);
+      l.addEventListener('animationend', () => l.remove());
+    };
+    const samples = ['Learn Swahili', 'See the Serengeti', 'Teach in Mwanza',
+                     'Make friends from around the world', 'Volunteer abroad', 'Sunset on Lake Victoria'];
+    if (!reduceMotion) {
+      let i = 0;
+      const ambient = () => {
+        if (i === 0) {   // a few lanterns already in the air
+          launch(samples[i++], false, 3);
+          launch(samples[i++], false, 6.5);
+          launch(samples[i++], false, 9.5);
+        }
+        if (!wall.isConnected) return;
+        if (!document.hidden) launch(samples[i++ % samples.length], false);
+        setTimeout(ambient, 3500 + Math.random() * 2500);
+      };
+      // start when the section comes into view
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((es) => {
+          if (es[0].isIntersecting) { io.disconnect(); ambient(); }
+        });
+        io.observe(wall);
+      } else ambient();
+    }
+
+    const form = wall.querySelector('.ny-wishes__form');
+    const input = wall.querySelector('#ny-wish-input');
+    const status = wall.querySelector('.ny-wishes__status');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = input.value.trim().slice(0, 60);
+      if (!text) return;
+      launch(text, true);
+      status.textContent = 'Your lantern is on its way. Heri ya Mwaka Mpya ' + newYear + '!';
+      input.value = '';
+    });
+  }
+
+  /* Fireworks canvas */
+  function fireworks(duration) {
+    const c = document.createElement('canvas');
+    c.className = 'ny-fireworks';
+    c.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(c);
+    const ctx = c.getContext('2d');
+    let W, H;
+    const size = () => { W = c.width = window.innerWidth; H = c.height = window.innerHeight; };
+    size();
+    window.addEventListener('resize', size);
+    const colours = ['#F7D48A', '#E0942C', '#FFFFFF', '#FF6B6B', '#7FD1D9', '#C9A0FF', '#7BD88F'];
+    const rockets = [], sparks = [];
+    const start = performance.now();
+    let lastLaunch = 0;
+    const burst = (x, y) => {
+      const col = colours[Math.floor(Math.random() * colours.length)];
+      const n = 60 + Math.floor(Math.random() * 30);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2, sp = 2 + Math.random() * 3.5;
+        sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, col });
+      }
+    };
+    const frame = (t) => {
+      const el = t - start;
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+      if (el < duration && t - lastLaunch > 380 + Math.random() * 420) {
+        lastLaunch = t;
+        rockets.push({ x: W * (0.15 + Math.random() * 0.7), y: H, vy: -(9 + Math.random() * 4),
+                       ty: H * (0.15 + Math.random() * 0.3) });
+      }
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.y += r.vy; r.vy *= 0.985;
+        ctx.fillStyle = '#FFE9B8';
+        ctx.fillRect(r.x - 1.5, r.y, 3, 8);
+        if (r.y <= r.ty || r.vy > -2) { burst(r.x, r.y); rockets.splice(i, 1); }
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.vy += 0.05; p.vx *= 0.985; p.vy *= 0.985;
+        p.x += p.vx; p.y += p.vy; p.life -= 0.012;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.col;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (el < duration || rockets.length || sparks.length) requestAnimationFrame(frame);
+      else { window.removeEventListener('resize', size); c.remove(); }
     };
     requestAnimationFrame(frame);
   }
