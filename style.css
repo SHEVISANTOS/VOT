@@ -8010,7 +8010,8 @@ body.photo-viewer-open {
   justify-content: center;
   gap: 0.5rem;
   padding: 0.55rem 3rem 0.55rem 1rem;
-  background: linear-gradient(90deg, #8E1B1B, #B3261E 50%, #8E1B1B);
+  background: linear-gradient(90deg, var(--primary-dark), var(--lake-deep-light) 50%, var(--primary-dark));
+  border-bottom: 2px solid var(--sun-ochre);
   color: var(--white);
   font-size: 0.92rem;
   text-align: center;
@@ -8042,21 +8043,6 @@ body.photo-viewer-open {
 .holiday-banner__close:hover,
 .holiday-banner__close:focus-visible { background: rgba(255,255,255,0.3); }
 
-/* Santa hat on the header logo (on the link, so it doesn't spin with the image) */
-.is-holiday .site-header .logo { position: relative; }
-.is-holiday .site-header .logo::after {
-  content: "";
-  position: absolute;
-  top: calc(50% - 46px);
-  left: -10px;
-  width: 44px;
-  height: 36px;
-  transform: rotate(-22deg);
-  pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 52'%3E%3Cpath d='M8 40 C14 18 30 4 46 8 C54 10 58 18 56 26 L50 24 C48 18 42 16 36 20 C28 26 24 34 22 40 Z' fill='%23C62828'/%3E%3Crect x='4' y='36' width='34' height='12' rx='6' fill='%23fff'/%3E%3Ccircle cx='55' cy='28' r='7' fill='%23fff'/%3E%3C/svg%3E") no-repeat center / contain;
-  filter: drop-shadow(0 2px 2px rgba(0,0,0,0.25));
-}
-
 /* New Year countdown pill in the home hero */
 .holiday-countdown {
   display: inline-flex;
@@ -8076,8 +8062,8 @@ body.photo-viewer-open {
 .holiday-countdown strong { color: var(--white); font-weight: 600; }
 .holiday-countdown.is-new-year { background: rgba(224,148,44,0.25); color: var(--white); }
 
-/* Snow over the home hero photo */
-.hero .holiday-snow {
+/* Gold sparkles over the home hero photo */
+.hero .holiday-sparkle {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -8097,8 +8083,8 @@ body.photo-viewer-open {
 /* Thank-you section */
 .holiday-thanks {
   background:
-    radial-gradient(circle at 90% 10%, rgba(198,40,40,0.08), transparent 40%),
-    radial-gradient(circle at 5% 90%, rgba(46,125,50,0.08), transparent 40%),
+    radial-gradient(circle at 90% 10%, rgba(224,148,44,0.12), transparent 40%),
+    radial-gradient(circle at 5% 90%, rgba(23,84,95,0.08), transparent 40%),
     var(--savanna);
 }
 .holiday-thanks__inner {
@@ -8120,7 +8106,7 @@ body.photo-viewer-open {
 .holiday-thanks__swahili {
   font-family: var(--font-display);
   font-size: 1.3rem;
-  color: #B3261E;
+  color: var(--sun-ochre-dark);
 }
 .holiday-thanks__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
 @media (max-width: 760px) {

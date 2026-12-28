@@ -57,6 +57,11 @@
       "statusCode": 301
     },
     {
+      "source": "/christmas-in-tanzania(.html)?",
+      "destination": "https://www.volunteertotanzania.com/",
+      "statusCode": 301
+    },
+    {
       "source": "/:page([a-zA-Z0-9_-]+)",
       "destination": "/:page.html",
       "statusCode": 301

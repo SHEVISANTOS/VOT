@@ -1686,7 +1686,7 @@ function initApplyModal() {
 document.addEventListener("DOMContentLoaded", initApplyModal);
 
 
-/* ── Holiday greeting: balloons + "Merry Christmas & Happy New Year" pop-up ──
+/* ── Holiday greeting: balloons + "Happy New Year" pop-up ──
    Shows from 1 December to 10 January, once per browser session.
    Add ?holiday=1 to any URL to preview it outside those dates. */
 (function initHolidayGreeting() {
@@ -1713,7 +1713,7 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
   };
 
   function releaseBalloons() {
-    const colours = ['#C62828', '#2E7D32', '#E0942C', '#17545F', '#C62828', '#F2C14E', '#2E7D32'];
+    const colours = ['#E0942C', '#F2C14E', '#17545F', '#7B4FA0', '#C62828', '#F7D48A', '#0F3D46'];
     const layer = document.createElement('div');
     layer.className = 'holiday-balloons';
     layer.setAttribute('aria-hidden', 'true');
@@ -1745,8 +1745,8 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
     card.setAttribute('role', 'status');
     card.innerHTML =
       '<button type="button" class="holiday-card__close" aria-label="Close greeting">&times;</button>' +
-      '<p class="holiday-card__icons" aria-hidden="true">🎄 🎈 🎉</p>' +
-      '<p class="holiday-card__title">Merry Christmas<br>&amp; Happy New Year ' + newYear + '!</p>' +
+      '<p class="holiday-card__icons" aria-hidden="true">🎆 🎈 🎉</p>' +
+      '<p class="holiday-card__title">Happy New Year<br>' + newYear + '!</p>' +
       '<p class="holiday-card__text">Warm wishes from all of us at Volunteers of Tanzania. ' +
       'Thank you to every volunteer and partner who made this year special.</p>' +
       '<p class="holiday-card__sign">Karibu Tanzania!</p>';
@@ -1769,7 +1769,7 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
 })();
 
 /* ── Holiday season extras (1 Dec – 10 Jan): top banner, New Year countdown,
-   thank-you section, snow in the home hero, Santa hat on the logo.
+   thank-you section, gold sparkles in the home hero.
    Preview: ?holiday=1 (December view) or ?holiday=newyear (January view). ── */
 (function initHolidayExtras() {
   const params = location.search;
@@ -1800,8 +1800,8 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
     const bar = document.createElement('div');
     bar.className = 'holiday-banner';
     bar.innerHTML =
-      '<p class="holiday-banner__text"><span aria-hidden="true">🎄</span> ' +
-      (isJanuary ? 'Happy New Year ' + newYear + '!' : 'Season\u2019s greetings from Volunteers Of Tanzania!') +
+      '<p class="holiday-banner__text"><span aria-hidden="true">🎉</span> ' +
+      'Happy New Year from Volunteers Of Tanzania!' +
       ' Planning to volunteer in ' + newYear + '? ' +
       '<a href="' + contactHref + '">Apply now&nbsp;&rarr;</a></p>' +
       '<button type="button" class="holiday-banner__close" aria-label="Close banner">&times;</button>';
@@ -1858,30 +1858,30 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
     sec.innerHTML =
       '<div class="wrap holiday-thanks__inner">' +
         '<div class="holiday-thanks__photo">' +
-          '<img src="images/X-mas.jpg" alt="Christmas tree with presents, candles and lights" width="576" height="864" loading="lazy">' +
+          '<img src="images/impact/8.jpg" alt="Smiling child holding crayons at a day care programme in Mwanza" width="1200" height="800" loading="lazy">' +
         '</div>' +
         '<div class="holiday-thanks__text">' +
-          '<p class="eyebrow">Season\u2019s Greetings</p>' +
+          '<p class="eyebrow">Happy New Year</p>' +
           '<h2 id="holiday-thanks-heading">Asante sana for ' + thanksYear + '!</h2>' +
           '<p>As the year comes to an end, the whole VOT family in Mwanza wants to thank every volunteer, ' +
           'intern, partner and host community who worked with us this year. Since 2018, more than 75 volunteers ' +
           'and interns have joined our projects in schools, clinics, daycares and communities around Mwanza, ' +
           'and we can\u2019t wait to welcome the next ones in ' + newYear + '.</p>' +
-          '<p class="holiday-thanks__swahili">Krismasi Njema na Heri ya Mwaka Mpya! <span aria-hidden="true">🎄✨</span></p>' +
+          '<p class="holiday-thanks__swahili">Heri ya Mwaka Mpya ' + newYear + '! <span aria-hidden="true">🎉✨</span></p>' +
           '<div class="holiday-thanks__cta">' +
             '<a class="btn btn--primary" href="#contact">Apply for ' + newYear + '</a>' +
-            '<a class="btn btn--ghost" href="/christmas-in-tanzania.html">Christmas in Tanzania</a>' +
+            '<a class="btn btn--ghost" href="#placements">Explore programs</a>' +
           '</div>' +
         '</div>' +
       '</div>';
     stats.after(sec);
   }
 
-  /* 4. Gentle snow over the home hero photo */
+  /* 4. Gentle falling gold sparkles over the home hero photo */
   const hero = document.querySelector('.hero#home');
   if (hero && !reduceMotion) {
     const canvas = document.createElement('canvas');
-    canvas.className = 'holiday-snow';
+    canvas.className = 'holiday-sparkle';
     canvas.setAttribute('aria-hidden', 'true');
     hero.appendChild(canvas);
     const ctx = canvas.getContext('2d');
@@ -1907,7 +1907,7 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
         if (f.x > w + 5) f.x = -5; else if (f.x < -5) f.x = w + 5;
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, 6.283);
-        ctx.fillStyle = 'rgba(255,255,255,' + f.a + ')';
+        ctx.fillStyle = 'rgba(247,212,138,' + f.a + ')';
         ctx.fill();
       }
       requestAnimationFrame(draw);
