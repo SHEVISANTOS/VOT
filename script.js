@@ -2049,7 +2049,7 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
         '<p class="eyebrow">Make a wish</p>' +
         '<h2 id="ny-wishes-heading">What\u2019s your wish for ' + newYear + '?</h2>' +
         '<p class="ny-wishes__lede">Write a New Year wish or goal and send it up as a lantern. ' +
-        'It\u2019s just for fun: nothing is saved or shared.</p>' +
+        'Nothing is saved or shared.</p>' +
         '<form class="ny-wishes__form">' +
           '<label class="sr-only" for="ny-wish-input">Your wish for ' + newYear + '</label>' +
           '<input id="ny-wish-input" type="text" maxlength="60" autocomplete="off" ' +
