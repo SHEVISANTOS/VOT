@@ -1749,6 +1749,7 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
       '<p class="holiday-card__title" lang="en">Happy New Year<br>' + newYear + '!</p>' +
       '<p class="holiday-card__text">Warm wishes from all of us at Volunteers of Tanzania. ' +
       'Thank you to every volunteer and partner who made this year special.</p>' +
+      '<button type="button" class="holiday-card__play"><span aria-hidden="true">🎵</span> Play \u201cHappy New Year\u201d by ABBA</button>' +
       '<p class="holiday-card__sign">Welcome to Tanzania!</p>';
     document.body.appendChild(card);
     requestAnimationFrame(() => card.classList.add('is-open'));
@@ -1761,6 +1762,10 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
     };
     const onKey = (e) => { if (e.key === 'Escape') close(); };
     card.querySelector('.holiday-card__close').addEventListener('click', close);
+    card.querySelector('.holiday-card__play').addEventListener('click', () => {
+      if (window.votNewYearMusic) window.votNewYearMusic.play();
+      close();
+    });
     document.addEventListener('keydown', onKey);
     setTimeout(close, 12000);
   }
@@ -1979,15 +1984,15 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
 
   document.documentElement.classList.add('is-new-year-season');
 
-  /* 1. Fireworks: at midnight on New Year's Eve (if the page is open),
-        and once per visit from 1 to 10 January */
+  /* 1. Fireworks: once per visit during the season, and at midnight on
+        New Year's Eve if the page is open */
+  window.votFireworks = (ms) => { if (!reduceMotion) fireworks(ms || 8000); };
   if (!reduceMotion) {
-    if (isJanuary) {
-      let seen = false;
-      try { seen = sessionStorage.getItem('vot-ny-fireworks-' + newYear) === '1';
-            sessionStorage.setItem('vot-ny-fireworks-' + newYear, '1'); } catch (e) {}
-      if (!seen || forceNY) setTimeout(() => fireworks(6500), 2200);
-    } else {
+    let seen = false;
+    try { seen = sessionStorage.getItem('vot-ny-fireworks-' + newYear) === '1';
+          sessionStorage.setItem('vot-ny-fireworks-' + newYear, '1'); } catch (e) {}
+    if (!seen || forced) setTimeout(() => fireworks(6500), 2200);
+    if (!isJanuary) {
       const msToMidnight = new Date(newYear, 0, 1, 0, 0, 0) - new Date();
       if (msToMidnight > 0 && msToMidnight < 24 * 3600 * 1000) {
         setTimeout(() => fireworks(10000), msToMidnight);
@@ -2327,4 +2332,70 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
       }
     });
   }
+})();
+
+/* ── New Year music: ABBA "Happy New Year" (official video, YouTube embed).
+   Starts only when the visitor presses play, and launches fireworks. ── */
+(function initNewYearMusic() {
+  const forced = /[?&]holiday=(1|newyear)\b/.test(location.search);
+  const real = new Date();
+  const inSeason = real.getMonth() === 11 || (real.getMonth() === 0 && real.getDate() <= 10);
+  if (!inSeason && !forced) return;
+
+  const VIDEO_ID = '3Uo0JAUWijM'; // ABBA - Happy New Year (AbbaVEVO)
+  const wrap = document.createElement('div');
+  wrap.className = 'ny-music';
+  wrap.innerHTML =
+    '<div class="ny-music__panel" hidden>' +
+      '<div class="ny-music__head">' +
+        '<span><span aria-hidden="true">🎵</span> ABBA \u2013 Happy New Year</span>' +
+        '<button type="button" class="ny-music__close" aria-label="Stop music and close player">&times;</button>' +
+      '</div>' +
+      '<div class="ny-music__frame"></div>' +
+      '<button type="button" class="ny-music__fw">Launch fireworks <span aria-hidden="true">🎆</span></button>' +
+    '</div>' +
+    '<button type="button" class="ny-music__pill" aria-expanded="false">' +
+      '<span class="ny-music__icon" aria-hidden="true">🎵</span> <span class="ny-music__label">Play New Year song</span>' +
+    '</button>';
+  document.body.appendChild(wrap);
+
+  const panel = wrap.querySelector('.ny-music__panel');
+  const frame = wrap.querySelector('.ny-music__frame');
+  const pill = wrap.querySelector('.ny-music__pill');
+  const label = wrap.querySelector('.ny-music__label');
+
+  const play = () => {
+    if (!frame.firstChild) {
+      const f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + VIDEO_ID + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+      f.title = 'ABBA - Happy New Year (official video)';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture';
+      f.allowFullscreen = true;
+      f.loading = 'eager';
+      frame.appendChild(f);
+    }
+    panel.hidden = false;
+    pill.setAttribute('aria-expanded', 'true');
+    wrap.classList.add('is-playing');
+    label.textContent = 'Now playing';
+    if (window.votFireworks) window.votFireworks(9000);
+  };
+  const stop = () => {
+    frame.innerHTML = '';       // removing the player stops the music
+    panel.hidden = true;
+    pill.setAttribute('aria-expanded', 'false');
+    wrap.classList.remove('is-playing');
+    label.textContent = 'Play New Year song';
+  };
+
+  pill.addEventListener('click', () => {
+    if (panel.hidden) play();
+    else { panel.hidden = true; pill.setAttribute('aria-expanded', 'false'); }  // hide, keep playing
+  });
+  wrap.querySelector('.ny-music__close').addEventListener('click', stop);
+  wrap.querySelector('.ny-music__fw').addEventListener('click', () => {
+    if (window.votFireworks) window.votFireworks(9000);
+  });
+
+  window.votNewYearMusic = { play, stop };
 })();
