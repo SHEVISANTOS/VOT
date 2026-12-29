@@ -2177,3 +2177,171 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
     requestAnimationFrame(frame);
   }
 })();
+
+/* ── More New Year extras (1 Dec – 10 Jan): start-month field in the apply form,
+   New Year WhatsApp message, "Going into 2027" stats, 2027 match quiz, share button.
+   Preview: ?holiday=1 or ?holiday=newyear ── */
+(function initNewYearMore() {
+  const params = location.search;
+  const forced = /[?&]holiday=(1|newyear)\b/.test(params);
+  const real = new Date();
+  const inSeason = real.getMonth() === 11 || (real.getMonth() === 0 && real.getDate() <= 10);
+  if (!inSeason && !forced) return;
+
+  const newYear = real.getMonth() === 0 ? real.getFullYear() : real.getFullYear() + 1;
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+                  'August', 'September', 'October', 'November', 'December'];
+
+  /* 2. Apply form: New Year note + preferred start month */
+  document.querySelectorAll('#contact-form').forEach((form) => {
+    if (form.querySelector('#start-month')) return;
+    const msg = form.querySelector('#message');
+    const msgField = msg ? msg.closest('.field') : null;
+    const field = document.createElement('div');
+    field.className = 'field ny-start-field';
+    field.innerHTML =
+      '<p class="ny-start-note"><span aria-hidden="true">🎉</span> Applying for ' + newYear +
+      '? Tell us your preferred start month.</p>' +
+      '<label for="start-month">Preferred start month</label>' +
+      '<select id="start-month" name="preferred-start-month">' +
+        '<option value="">Not sure yet</option>' +
+        months.map((m) => '<option value="' + m + ' ' + newYear + '">' + m + ' ' + newYear + '</option>').join('') +
+      '</select>';
+    if (msgField) msgField.before(field); else form.querySelector('button[type="submit"]')?.before(field);
+  });
+
+  /* 3. WhatsApp: New Year greeting pre-filled */
+  const waText = 'Hi VOT! Happy New Year 🎉 I\u2019m interested in volunteering in Tanzania in ' + newYear +
+                 '. Could you tell me more?';
+  document.querySelectorAll('a[href*="wa.me/"]').forEach((a) => {
+    try {
+      const u = new URL(a.href);
+      u.searchParams.set('text', waText);
+      a.href = u.toString();
+    } catch (e) {}
+  });
+
+  const isHome = !!document.querySelector('.hero#home');
+  if (!isHome) return;
+
+  /* 4. Stats band: "Going into 2027" heading + countries */
+  const statsSec = document.querySelector('section[aria-label="VOT statistics"]');
+  const statsList = statsSec && statsSec.querySelector('.stats');
+  if (statsList && !statsSec.querySelector('.ny-stats-title')) {
+    const t = document.createElement('p');
+    t.className = 'ny-stats-title';
+    t.textContent = 'Going into ' + newYear;
+    statsList.before(t);
+    const d = document.createElement('div');
+    d.className = 'stat';
+    d.innerHTML = '<dt class="stat-number">40+</dt><dd>Countries our volunteers come from</dd><div class="stat-icon">🌍</div>';
+    statsList.appendChild(d);
+  }
+
+  /* 1. "Your 2027 match" quiz, after the programs section */
+  const placements = document.getElementById('placements');
+  if (placements) {
+    const interests = [
+      { label: 'Teaching & children', program: 'Teaching in Local Schools', page: '/education.html' },
+      { label: 'Health & medicine', program: 'Hospital & Clinic Internship', page: '/healthcare.html' },
+      { label: 'Babies & early years', program: 'Daycare & Community Children', page: '/daycare-children.html' },
+      { label: 'Helping communities', program: 'Community Development', page: '/community.html' },
+      { label: 'Nature & wildlife', program: 'Wildlife Conservation', page: '/wildlife-conservation.html' },
+      { label: 'Travel & hospitality', program: 'Tourism & Hospitality Internship', page: '/tourism-hospitality-internship.html' }
+    ];
+    const lengths = ['1–2 weeks', '3–4 weeks', '1–3 months', 'More than 3 months'];
+    const seasons = [
+      { label: 'Jan – Mar', month: 'January' }, { label: 'Apr – Jun', month: 'April' },
+      { label: 'Jul – Sep', month: 'July' }, { label: 'Oct – Dec', month: 'October' }
+    ];
+    const esc = (s) => s.replace(/&/g, '&amp;');
+    const opts = (name, list, fmt) => list.map((o, i) =>
+      '<label class="ny-quiz__opt"><input type="radio" name="' + name + '" value="' + i + '" required>' +
+      '<span>' + esc(fmt(o)) + '</span></label>').join('');
+
+    const quiz = document.createElement('section');
+    quiz.className = 'section section--tight ny-quiz';
+    quiz.setAttribute('aria-labelledby', 'ny-quiz-heading');
+    quiz.innerHTML =
+      '<div class="wrap ny-quiz__inner">' +
+        '<div class="section-heading">' +
+          '<p class="eyebrow">' + newYear + ' resolution</p>' +
+          '<h2 id="ny-quiz-heading">Find your ' + newYear + ' volunteer match</h2>' +
+          '<p>Three quick questions and we\u2019ll suggest a program for you.</p>' +
+        '</div>' +
+        '<form class="ny-quiz__form">' +
+          '<fieldset><legend><span class="ny-quiz__n">1</span> What do you love most?</legend>' +
+            '<div class="ny-quiz__opts">' + opts('ny-interest', interests, (o) => o.label) + '</div></fieldset>' +
+          '<fieldset><legend><span class="ny-quiz__n">2</span> How long can you stay?</legend>' +
+            '<div class="ny-quiz__opts">' + opts('ny-length', lengths, (o) => o) + '</div></fieldset>' +
+          '<fieldset><legend><span class="ny-quiz__n">3</span> When could you come in ' + newYear + '?</legend>' +
+            '<div class="ny-quiz__opts">' + opts('ny-when', seasons, (o) => o.label + ' ' + newYear) + '</div></fieldset>' +
+          '<button type="submit" class="btn btn--primary">Show my match <span aria-hidden="true">✨</span></button>' +
+        '</form>' +
+        '<div class="ny-quiz__result" role="status" hidden></div>' +
+      '</div>';
+    placements.after(quiz);
+
+    const form = quiz.querySelector('.ny-quiz__form');
+    const result = quiz.querySelector('.ny-quiz__result');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = (n) => Number(form.querySelector('input[name="' + n + '"]:checked').value);
+      const it = interests[val('ny-interest')];
+      const len = lengths[val('ny-length')];
+      const when = seasons[val('ny-when')];
+      result.hidden = false;
+      result.innerHTML =
+        '<p class="ny-quiz__result-eyebrow">Your ' + newYear + ' match</p>' +
+        '<p class="ny-quiz__result-title">' + esc(it.program) + '</p>' +
+        '<p class="ny-quiz__result-meta">' + esc(len) + ' · starting ' + esc(when.label) + ' ' + newYear + '</p>' +
+        '<div class="ny-quiz__result-cta">' +
+          '<a class="btn btn--primary" href="#contact" data-ny-apply>Apply with this match</a>' +
+          '<a class="btn btn--ghost" href="' + it.page + '">View this program</a>' +
+        '</div>';
+      result.querySelector('[data-ny-apply]').addEventListener('click', () => {
+        const cf = document.getElementById('contact-form');
+        if (!cf) return;
+        const sel = cf.querySelector('#program');
+        if (sel) sel.value = it.program;
+        const sm = cf.querySelector('#start-month');
+        if (sm) sm.value = when.month + ' ' + newYear;
+        const msg = cf.querySelector('#message');
+        if (msg && !msg.value.trim()) {
+          msg.value = 'Hi VOT, I would like to join the ' + it.program + ' for ' + len +
+                      ', starting around ' + when.label + ' ' + newYear + '.';
+        }
+      });
+      result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  }
+
+  /* 5. Share button in the wishes section */
+  const wishes = document.querySelector('.ny-wishes__inner');
+  if (wishes) {
+    const shareUrl = 'https://www.volunteertotanzania.com/';
+    const shareText = 'Heri ya Mwaka Mpya ' + newYear + '! 🎉 Start your ' + newYear +
+                      ' volunteering adventure in Tanzania with Volunteers of Tanzania.';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn--outline-white ny-share';
+    btn.innerHTML = 'Share the New Year wishes <span aria-hidden="true">🎉</span>';
+    const note = document.createElement('p');
+    note.className = 'ny-share__note';
+    note.setAttribute('role', 'status');
+    wishes.appendChild(btn);
+    wishes.appendChild(note);
+    btn.addEventListener('click', async () => {
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Happy New Year from VOT', text: shareText, url: shareUrl }); } catch (e) {}
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(shareText + ' ' + shareUrl);
+        note.textContent = 'Link copied. Paste it into WhatsApp, Instagram or anywhere you like!';
+      } catch (e) {
+        window.open('https://wa.me/?text=' + encodeURIComponent(shareText + ' ' + shareUrl), '_blank', 'noopener');
+      }
+    });
+  }
+})();
