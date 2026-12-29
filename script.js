@@ -1749,7 +1749,7 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
       '<p class="holiday-card__title" lang="en">Happy New Year<br>' + newYear + '!</p>' +
       '<p class="holiday-card__text">Warm wishes from all of us at Volunteers of Tanzania. ' +
       'Thank you to every volunteer and partner who made this year special.</p>' +
-      '<button type="button" class="holiday-card__play"><span aria-hidden="true">🎵</span> Play \u201cHappy New Year\u201d by ABBA</button>' +
+      '<button type="button" class="holiday-card__play"><span aria-hidden="true">🎁</span> Open your New Year gift</button>' +
       '<p class="holiday-card__sign">Welcome to Tanzania!</p>';
     document.body.appendChild(card);
     requestAnimationFrame(() => card.classList.add('is-open'));
@@ -2098,13 +2098,86 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
     const form = wall.querySelector('.ny-wishes__form');
     const input = wall.querySelector('#ny-wish-input');
     const status = wall.querySelector('.ny-wishes__status');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    let sentCount = 0;
+
+    // Sparks that trail behind the rising lantern, and a burst when it reaches the sky
+    const spark = (x, y, burst) => {
+      const p = document.createElement('span');
+      p.className = 'ny-spark' + (burst ? ' ny-spark--burst' : '');
+      p.style.left = x + 'px';
+      p.style.top = y + 'px';   // viewport coordinates (fixed position)
+      const ang = Math.random() * Math.PI * 2, dist = burst ? 40 + Math.random() * 60 : 10 + Math.random() * 18;
+      p.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+      p.style.setProperty('--dy', (burst ? Math.sin(ang) * dist : 20 + Math.random() * 25) + 'px');
+      document.body.appendChild(p);
+      p.addEventListener('animationend', () => p.remove());
+    };
+
+    const sendLantern = (text) => {
+      const inBox = input.getBoundingClientRect();
+      const l = document.createElement('div');
+      l.className = 'ny-lantern ny-lantern--mine ny-lantern--launch';
+      l.innerHTML = '<span class="ny-lantern__tag">Your wish</span>';
+      l.appendChild(document.createTextNode(text));
+      l.style.left = (inBox.left + inBox.width / 2) + 'px';
+      l.style.top = (inBox.top - 10) + 'px';
+      l.style.setProperty('--rise', -Math.max(160, inBox.top - 40) + 'px');
+      l.style.setProperty('--drift', (Math.random() * 120 - 60) + 'px');
+      document.body.appendChild(l);
+
+      if (!reduceMotion) {
+        const trail = setInterval(() => {
+          if (!l.isConnected) { clearInterval(trail); return; }
+          const b = l.getBoundingClientRect();
+          spark(b.left + b.width / 2, b.bottom, false);
+        }, 110);
+        // burst of light near the top, just before it fades away
+        setTimeout(() => {
+          clearInterval(trail);
+          if (!l.isConnected) return;
+          const b = l.getBoundingClientRect();
+          if (b.bottom < 0) return;
+          for (let i = 0; i < 26; i++) spark(b.left + b.width / 2, b.top + b.height / 2, true);
+        }, 7700);
+      }
+      l.addEventListener('animationend', (ev) => { if (ev.animationName === 'ny-lantern-launch') l.remove(); });
+    };
+
+    const showWishCard = (text) => {
+      sentCount++;
+      status.innerHTML = '';
+      const card = document.createElement('div');
+      card.className = 'ny-wish-card';
+      const head = document.createElement('p');
+      head.className = 'ny-wish-card__head';
+      head.innerHTML = '<span aria-hidden="true">🏮</span> Your lantern is rising!';
+      const wish = document.createElement('p');
+      wish.className = 'ny-wish-card__wish';
+      wish.textContent = '\u201c' + text + '\u201d';
+      const foot = document.createElement('p');
+      foot.className = 'ny-wish-card__foot';
+      foot.textContent = 'May ' + newYear + ' make it come true. Happy New Year!' +
+        (sentCount > 1 ? '  \u00b7  ' + sentCount + ' lanterns sent' : '');
+      card.append(head, wish, foot);
+      status.appendChild(card);
+    };
+
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const text = input.value.trim().slice(0, 60);
-      if (!text) return;
-      launch(text, true);
-      status.textContent = 'Your lantern is on its way. Happy New Year ' + newYear + '!';
+      if (!text || submitBtn.disabled) return;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = 'Sending\u2026 <span aria-hidden="true">✨</span>';
+      form.classList.add('is-sending');
+      sendLantern(text);
+      showWishCard(text);
       input.value = '';
+      setTimeout(() => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = 'Send another lantern <span aria-hidden="true">🏮</span>';
+        form.classList.remove('is-sending');
+      }, 1600);
     });
   }
 
@@ -2334,68 +2407,109 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
   }
 })();
 
-/* ── New Year music: ABBA "Happy New Year" (official video, YouTube embed).
-   Starts only when the visitor presses play, and launches fireworks. ── */
+/* ── New Year gift: a wrapped present that plays a New Year song
+   (site-hosted MP3) and launches fireworks when opened. ── */
 (function initNewYearMusic() {
   const forced = /[?&]holiday=(1|newyear)\b/.test(location.search);
   const real = new Date();
   const inSeason = real.getMonth() === 11 || (real.getMonth() === 0 && real.getDate() <= 10);
   if (!inSeason && !forced) return;
 
-  const VIDEO_ID = '3Uo0JAUWijM'; // ABBA - Happy New Year (AbbaVEVO)
+  const newYear = real.getMonth() === 0 ? real.getFullYear() : real.getFullYear() + 1;
+  const SRC = 'Audio/happy-new-year.mp3';
   const wrap = document.createElement('div');
-  wrap.className = 'ny-music';
+  wrap.className = 'ny-gift';
   wrap.innerHTML =
-    '<div class="ny-music__panel" hidden>' +
-      '<div class="ny-music__head">' +
-        '<span><span aria-hidden="true">🎵</span> ABBA \u2013 Happy New Year</span>' +
-        '<button type="button" class="ny-music__close" aria-label="Stop music and close player">&times;</button>' +
+    '<div class="ny-gift__panel" hidden>' +
+      '<div class="ny-gift__head">' +
+        '<span class="ny-gift__title"><span aria-hidden="true">🎁</span> Your New Year gift</span>' +
+        '<button type="button" class="ny-gift__close" aria-label="Stop music and close">&times;</button>' +
       '</div>' +
-      '<div class="ny-music__frame"></div>' +
-      '<button type="button" class="ny-music__fw">Launch fireworks <span aria-hidden="true">🎆</span></button>' +
+      '<p class="ny-gift__song">Happy New Year ' + newYear + '! <span aria-hidden="true">🎉</span></p>' +
+      '<div class="ny-gift__controls">' +
+        '<button type="button" class="ny-gift__toggle" aria-label="Pause">' +
+          '<span class="ny-gift__icon-pause" aria-hidden="true">❚❚</span>' +
+          '<span class="ny-gift__icon-play" aria-hidden="true">▶</span></button>' +
+        '<input class="ny-gift__seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Song position">' +
+        '<span class="ny-gift__time">0:00</span>' +
+      '</div>' +
+      '<button type="button" class="ny-gift__fw">Launch more fireworks <span aria-hidden="true">🎆</span></button>' +
     '</div>' +
-    '<button type="button" class="ny-music__pill" aria-expanded="false">' +
-      '<span class="ny-music__icon" aria-hidden="true">🎵</span> <span class="ny-music__label">Play New Year song</span>' +
+    '<button type="button" class="ny-gift__box" aria-expanded="false" aria-label="Open your New Year gift: plays a New Year song">' +
+      '<span class="ny-gift__art" aria-hidden="true">' +
+        '<span class="ny-gift__lid"><span class="ny-gift__bow"></span></span>' +
+        '<span class="ny-gift__body"></span>' +
+        '<span class="ny-gift__burst"></span>' +
+      '</span>' +
+      '<span class="ny-gift__label">A gift for you</span>' +
     '</button>';
   document.body.appendChild(wrap);
 
-  const panel = wrap.querySelector('.ny-music__panel');
-  const frame = wrap.querySelector('.ny-music__frame');
-  const pill = wrap.querySelector('.ny-music__pill');
-  const label = wrap.querySelector('.ny-music__label');
+  const box = wrap.querySelector('.ny-gift__box');
+  const label = wrap.querySelector('.ny-gift__label');
+  const panel = wrap.querySelector('.ny-gift__panel');
+  const toggle = wrap.querySelector('.ny-gift__toggle');
+  const seek = wrap.querySelector('.ny-gift__seek');
+  const time = wrap.querySelector('.ny-gift__time');
+  let audio = null;
 
-  const play = () => {
-    if (!frame.firstChild) {
-      const f = document.createElement('iframe');
-      f.src = 'https://www.youtube-nocookie.com/embed/' + VIDEO_ID + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
-      f.title = 'ABBA - Happy New Year (official video)';
-      f.allow = 'autoplay; encrypted-media; picture-in-picture';
-      f.allowFullscreen = true;
-      f.loading = 'eager';
-      frame.appendChild(f);
-    }
+  const fmt = (t) => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  const setPlaying = (on) => {
+    wrap.classList.toggle('is-playing', on);
+    toggle.setAttribute('aria-label', on ? 'Pause' : 'Play');
+    label.textContent = on ? 'Now playing' : (wrap.classList.contains('is-open') ? 'Play again' : 'A gift for you');
+  };
+  const ensureAudio = () => {
+    if (audio) return audio;
+    audio = new Audio(SRC);
+    audio.preload = 'auto';
+    audio.addEventListener('play', () => setPlaying(true));
+    audio.addEventListener('pause', () => setPlaying(false));
+    audio.addEventListener('ended', () => setPlaying(false));
+    audio.addEventListener('error', () => { setPlaying(false); label.textContent = 'Song unavailable'; });
+    audio.addEventListener('timeupdate', () => {
+      if (audio.duration) seek.value = (audio.currentTime / audio.duration) * 100;
+      time.textContent = fmt(audio.currentTime);
+    });
+    return audio;
+  };
+
+  const showError = () => {
+    time.textContent = '';
+    label.textContent = 'Tap \u25B6 to play';
+  };
+  const open = () => {
+    const a = ensureAudio();
+    const firstTime = !wrap.classList.contains('is-open');
+    wrap.classList.add('is-open');
     panel.hidden = false;
-    pill.setAttribute('aria-expanded', 'true');
-    wrap.classList.add('is-playing');
-    label.textContent = 'Now playing';
-    if (window.votFireworks) window.votFireworks(9000);
+    box.setAttribute('aria-expanded', 'true');
+    a.play().catch(() => { setPlaying(false); showError(); });
+    if (firstTime && window.votFireworks) window.votFireworks(9000);
   };
   const stop = () => {
-    frame.innerHTML = '';       // removing the player stops the music
+    if (audio) { audio.pause(); audio.currentTime = 0; }
     panel.hidden = true;
-    pill.setAttribute('aria-expanded', 'false');
-    wrap.classList.remove('is-playing');
-    label.textContent = 'Play New Year song';
+    box.setAttribute('aria-expanded', 'false');
+    setPlaying(false);
   };
 
-  pill.addEventListener('click', () => {
-    if (panel.hidden) play();
-    else { panel.hidden = true; pill.setAttribute('aria-expanded', 'false'); }  // hide, keep playing
+  box.addEventListener('click', () => {
+    if (panel.hidden) open();
+    else { panel.hidden = true; box.setAttribute('aria-expanded', 'false'); }  // hide panel, keep playing
   });
-  wrap.querySelector('.ny-music__close').addEventListener('click', stop);
-  wrap.querySelector('.ny-music__fw').addEventListener('click', () => {
+  toggle.addEventListener('click', () => {
+    const a = ensureAudio();
+    if (a.paused) a.play().catch(() => {}); else a.pause();
+  });
+  seek.addEventListener('input', () => {
+    const a = ensureAudio();
+    if (a.duration) a.currentTime = (seek.value / 100) * a.duration;
+  });
+  wrap.querySelector('.ny-gift__close').addEventListener('click', stop);
+  wrap.querySelector('.ny-gift__fw').addEventListener('click', () => {
     if (window.votFireworks) window.votFireworks(9000);
   });
 
-  window.votNewYearMusic = { play, stop };
+  window.votNewYearMusic = { play: open, stop };
 })();
