@@ -1809,7 +1809,9 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
       '<p class="holiday-banner__text"><span aria-hidden="true">🎉</span> ' +
       'Happy New Year from Volunteers Of Tanzania!' +
       ' Planning to volunteer in ' + newYear + '? ' +
-      '<a href="' + contactHref + '">Apply now&nbsp;&rarr;</a></p>' +
+      '<a href="' + contactHref + '">Apply now&nbsp;&rarr;</a>' +
+      '<span class="holiday-banner__sep" aria-hidden="true">\u00b7</span>' +
+      '<a href="' + (isHome ? '' : '/') + '#make-a-wish">Make a wish&nbsp;🏮</a></p>' +
       '<button type="button" class="holiday-banner__close" aria-label="Close banner">&times;</button>';
     const header = document.querySelector('.site-header');
     header.parentNode.insertBefore(bar, header);
@@ -2010,6 +2012,11 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
     a.href = '#contact';
     a.innerHTML = '<span aria-hidden="true">✨</span> Now accepting ' + newYear + ' applications <span aria-hidden="true">&rarr;</span>';
     badges.appendChild(a);
+    const w = document.createElement('a');
+    w.className = 'hero-badge hero-badge--wish';
+    w.href = '#make-a-wish';
+    w.innerHTML = '<span aria-hidden="true">🏮</span> Make a New Year wish <span aria-hidden="true">&darr;</span>';
+    badges.appendChild(w);
   }
 
   /* 4. "Your 2027 starts here" steps, right after the hero */
@@ -2042,6 +2049,7 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
   if (anchor) {
     const wall = document.createElement('section');
     wall.className = 'section ny-wishes';
+    wall.id = 'make-a-wish';
     wall.setAttribute('aria-labelledby', 'ny-wishes-heading');
     wall.innerHTML =
       '<div class="ny-wishes__sky" aria-hidden="true"></div>' +
@@ -2059,6 +2067,26 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
         '<p class="ny-wishes__status" role="status"></p>' +
       '</div>';
     anchor.after(wall);
+    // Scroll to the wish section, then correct once if photos above it loaded and moved it
+    const goToWish = () => {
+      wall.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      [900, 1800].forEach((ms) => setTimeout(() => {
+        if (Math.abs(wall.getBoundingClientRect().top - 110) > 30) {
+          wall.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, ms));
+    };
+    document.querySelectorAll('a[href="#make-a-wish"]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        history.replaceState(null, '', '#make-a-wish');
+        goToWish();
+      });
+    });
+    if (location.hash === '#make-a-wish') {
+      if (document.readyState === 'complete') goToWish();
+      else window.addEventListener('load', () => setTimeout(goToWish, 300), { once: true });
+    }
 
     const sky = wall.querySelector('.ny-wishes__sky');
     const launch = (text, mine, headStart) => {

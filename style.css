@@ -8835,3 +8835,17 @@ body.photo-viewer-open {
   .ny-lantern--launch { animation-duration: 4s; }
   .ny-lantern--launch::before, .ny-wish-card { animation: none; }
 }
+
+/* ── "Make a New Year wish" shortcuts ── */
+.hero-badge.hero-badge--wish {
+  background: rgba(255,200,110,0.16);
+  border-color: rgba(255,200,110,0.6);
+  color: #FFE3A3;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.hero-badge.hero-badge--wish:hover {
+  background: rgba(255,200,110,0.3);
+  transform: translateY(-2px);
+}
+.holiday-banner__sep { margin: 0 0.5rem; opacity: 0.7; }
