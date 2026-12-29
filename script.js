@@ -1749,27 +1749,10 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
       '<p class="holiday-card__title" lang="en">Happy New Year<br>' + newYear + '!</p>' +
       '<p class="holiday-card__text">Warm wishes from all of us at Volunteers of Tanzania. ' +
       'Thank you to every volunteer and partner who made this year special.</p>' +
-      '<p class="holiday-card__sign">Karibu Tanzania!</p>';
+      '<p class="holiday-card__sign">Welcome to Tanzania!</p>';
     document.body.appendChild(card);
     requestAnimationFrame(() => card.classList.add('is-open'));
 
-    // Switch the title between English and Swahili every few seconds
-    const titleEl = card.querySelector('.holiday-card__title');
-    const titles = [
-      { lang: 'en', html: 'Happy New Year<br>' + newYear + '!' },
-      { lang: 'sw', html: 'Heri ya Mwaka Mpya<br>' + newYear + '!' }
-    ];
-    let titleIdx = 0;
-    const swapTitle = setInterval(() => {
-      if (!card.isConnected) { clearInterval(swapTitle); return; }
-      titleEl.classList.add('is-swapping');
-      setTimeout(() => {
-        titleIdx = (titleIdx + 1) % titles.length;
-        titleEl.innerHTML = titles[titleIdx].html;
-        titleEl.setAttribute('lang', titles[titleIdx].lang);
-        titleEl.classList.remove('is-swapping');
-      }, reduceMotion ? 0 : 250);
-    }, 3000);
 
     const close = () => {
       card.classList.remove('is-open');
@@ -1846,7 +1829,7 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
     const pad = (n) => String(n).padStart(2, '0');
     let timer = null;
     const celebrate = () => {
-      pill.innerHTML = '<span aria-hidden="true">🎉</span> Happy New Year ' + newYear + '! Heri ya Mwaka Mpya!';
+      pill.innerHTML = '<span aria-hidden="true">🎉</span> Happy New Year ' + newYear + '!';
       pill.classList.add('is-new-year');
       const ck = 'vot-ny-confetti-' + newYear;
       let shown = false;
@@ -1880,12 +1863,12 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
         '</div>' +
         '<div class="holiday-thanks__text">' +
           '<p class="eyebrow">Happy New Year</p>' +
-          '<h2 id="holiday-thanks-heading">Asante sana for ' + thanksYear + '!</h2>' +
+          '<h2 id="holiday-thanks-heading">Thank you for ' + thanksYear + '!</h2>' +
           '<p>As the year comes to an end, the whole VOT family in Mwanza wants to thank every volunteer, ' +
           'intern, partner and host community who worked with us this year. Since 2018, more than 75 volunteers ' +
           'and interns have joined our projects in schools, clinics, daycares and communities around Mwanza, ' +
           'and we can\u2019t wait to welcome the next ones in ' + newYear + '.</p>' +
-          '<p class="holiday-thanks__swahili">Heri ya Mwaka Mpya ' + newYear + '! <span aria-hidden="true">🎉✨</span></p>' +
+          '<p class="holiday-thanks__swahili">Happy New Year ' + newYear + '! <span aria-hidden="true">🎉✨</span></p>' +
           '<div class="holiday-thanks__cta">' +
             '<a class="btn btn--primary" href="#contact">Apply for ' + newYear + '</a>' +
             '<a class="btn btn--ghost" href="#placements">Explore programs</a>' +
@@ -2115,7 +2098,7 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
       const text = input.value.trim().slice(0, 60);
       if (!text) return;
       launch(text, true);
-      status.textContent = 'Your lantern is on its way. Heri ya Mwaka Mpya ' + newYear + '!';
+      status.textContent = 'Your lantern is on its way. Happy New Year ' + newYear + '!';
       input.value = '';
     });
   }
@@ -2320,7 +2303,7 @@ document.addEventListener("DOMContentLoaded", initApplyModal);
   const wishes = document.querySelector('.ny-wishes__inner');
   if (wishes) {
     const shareUrl = 'https://www.volunteertotanzania.com/';
-    const shareText = 'Heri ya Mwaka Mpya ' + newYear + '! 🎉 Start your ' + newYear +
+    const shareText = 'Happy New Year ' + newYear + '! 🎉 Start your ' + newYear +
                       ' volunteering adventure in Tanzania with Volunteers of Tanzania.';
     const btn = document.createElement('button');
     btn.type = 'button';
